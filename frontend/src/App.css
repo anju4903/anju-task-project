@@ -23,6 +23,13 @@ h2 { font-size: 21px; margin: 0; }
 .stat span { color: #81869a; font-size: 12px; }
 .stat strong { font: 800 26px Manrope, sans-serif; }
 .panel { padding: 23px; }
+.auth-panel { max-width: 470px; margin: 70px auto 0; }
+.auth-panel h1 { margin-bottom: 8px; }
+.auth-panel .subtitle { margin-bottom: 24px; }
+.auth-toggle { margin-top: 18px; padding: 0; }
+.auth-hint { color: #777d90; font-size: 12px; margin: -5px 0 0; }
+.account-bar { display: flex; align-items: center; gap: 18px; }
+.account-bar button:disabled { opacity: .65; cursor: wait; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 19px; }
 form { display: grid; gap: 14px; }
 label { display: grid; gap: 7px; font-size: 12px; font-weight: 700; color: #555b70; }

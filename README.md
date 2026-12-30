@@ -3,34 +3,49 @@
 A full-stack task management application built with MongoDB, Express.js, React.js and Node.js. It helps users create, view, update, search, filter and delete tasks.
 
 ## Features
+
+- User registration and login.
+- Secure password hashing using bcrypt.
+- JWT authentication using HTTP-only cookies.
+- Users can access only their own tasks.
 - Create tasks with title, description, status and optional due date.
 - View tasks saved in MongoDB.
 - Edit and delete tasks.
 - Change task status: Pending, In Progress or Completed.
 - Search tasks by title and filter by status.
 - Server-side validation, API error handling and responsive UI.
+- CSRF protection for state-changing requests.
 
 ## Technologies
+
 - React 18 and Vite
-- Node.js and Express
+- Node.js and Express.js
 - MongoDB and Mongoose
-- CSS, Fetch API
+- JWT and bcrypt
+- CSS and Fetch API
+- Git and GitHub
 
 ## Architecture
+
 - `frontend/`: React user interface.
-- `backend/models/`: Mongoose task schema.
-- `backend/routes/`: REST API endpoints and request handling.
 - `backend/config/`: MongoDB connection.
-- `backend/server.js`: Express app setup and error middleware.
+- `backend/middleware/`: Auth, validation, error handling, and CSRF middleware.
+- `backend/models/`: Mongoose database schemas.
+- `backend/routes/`: REST API endpoints and request handling.
+- `backend/tests/`: Automated backend test suite.
+- `backend/server.js`: Express application setup and middleware.
+- `screenshots/`: Application UI screenshots (`login.png`, `register.png`, `dash.png`).
 
 ## Prerequisites
-- Node.js 18 or later and npm
-- MongoDB local server, or a MongoDB Atlas connection string
-- VS Code
 
-## Setup and run
+- Node.js 20.19.0 or later and npm.
+- MongoDB local server or MongoDB Atlas connection string.
+- VS Code.
+
+## Setup and Run
 
 ### 1. Backend
+
 Open a terminal in the project root:
 
 ```bash
@@ -38,13 +53,17 @@ cd backend
 npm install
 ```
 
-Copy `.env.example` to `.env` and set your MongoDB connection string:
+Create a `.env` file inside the backend folder:
 
 ```env
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/taskmanager
 CLIENT_ORIGIN=http://localhost:5173
+JWT_SECRET=replace-with-at-least-32-random-characters
+COOKIE_SAME_SITE=lax
 ```
+
+Set `JWT_SECRET` to a unique, random secret of at least 32 characters. Keep `.env` private and never commit real secrets.
 
 Start the backend:
 
@@ -52,9 +71,12 @@ Start the backend:
 npm run dev
 ```
 
-The API runs at `http://localhost:5000`. Check `http://localhost:5000/api/health`.
+The API runs at `http://localhost:5000`.
+
+Check `http://localhost:5000/api/health`.
 
 ### 2. Frontend
+
 Open a second terminal from the project root:
 
 ```bash
@@ -62,7 +84,11 @@ cd frontend
 npm install
 ```
 
-Copy `.env.example` to `.env` if you want to configure the API URL. Default is `http://localhost:5000/api`.
+Create a `.env` file if you want to configure the API URL. The default is:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
 
 Start React:
 
@@ -72,66 +98,138 @@ npm run dev
 
 Open the local URL printed by Vite, usually `http://localhost:5173`.
 
-## API endpoints
+## API Endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/api/tasks` | List tasks; supports `search` and `status` query parameters |
-| GET | `/api/tasks/:id` | Get one task |
+| GET | `/api/auth/csrf` | Get a CSRF token |
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Sign in |
+| GET | `/api/auth/me` | Get current signed-in user |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/tasks` | List the user's tasks |
+| GET | `/api/tasks/:id` | Get a specific task |
 | POST | `/api/tasks` | Create a task |
 | PUT | `/api/tasks/:id` | Update a task |
 | DELETE | `/api/tasks/:id` | Delete a task |
 | GET | `/api/health` | API health check |
 
-Example POST body:
+Task endpoints require authentication. Users can access only tasks associated with their authenticated user ID.
 
-```json
-{
-  "title": "Prepare project demo",
-  "description": "Test the main workflows",
-  "status": "Pending",
-  "dueDate": null
-}
+The API stores JWTs in HTTP-only cookies and uses CSRF protection for state-changing requests.
+
+For production, configure HTTPS, secure cookies, credentialed CORS and appropriate cookie settings (`COOKIE_SAME_SITE` and `CLIENT_ORIGIN` must match your deployment setup).
+
+## Testing
+
+Run the backend tests:
+
+```bash
+npm test --prefix backend
 ```
 
-## Testing checklist
-Manually verify these workflows before submission:
-1. Create a task with a valid title.
-2. Try submitting an empty or one-character title and confirm validation.
-3. Edit a task and refresh the browser to confirm persistence.
-4. Change status and verify the new status is saved.
-5. Search by part of a title and filter by each status.
-6. Delete a task and confirm it disappears.
-7. Stop MongoDB or the backend and verify the UI displays an error.
+Build the frontend:
 
-## Known limitations
-- No user authentication or role-based access.
-- No pagination or task ownership.
-- This assessment version is intended for local development; configure production CORS, secrets and hosting before public deployment.
-- Dates are stored as MongoDB dates; timezone display may vary by browser.
+```bash
+npm run build --prefix frontend
+```
 
-## Code0 AI development experience
-**Complete this section truthfully after using the Code0 VS Code extension. Do not claim activities you did not perform.** Record 3–5 real examples in this format:
+Check backend production dependencies:
 
-1. **Activity:** [What you asked Code0 to help with]
-   **How it helped:** [Summary of suggestions]
-   **My verification:** [How you checked the code, API response or database]
-   **Outcome:** [What worked or what you changed]
+```bash
+npm audit --omit=dev --prefix backend
+```
 
-2. **Activity:** [e.g. understanding the task schema]
-   **How it helped:** [...]
-   **My verification:** [...]
-   **Outcome:** [...]
+The backend automated tests passed 5 out of 5 tests.
 
-3. **Activity:** [e.g. debugging a frontend/API issue]
-   **How it helped:** [...]
-   **My verification:** [...]
-   **Outcome:** [...]
+Manual testing included:
 
-## Screenshots / demo
-Add your own screenshots after running the application. Example:
-- `docs/dashboard.png`
-- `docs/create-task.png`
+- User registration and login.
+- Creating tasks.
+- Editing tasks.
+- Deleting tasks.
+- Searching tasks.
+- Filtering tasks by status.
+- Verifying that two users can access only their own tasks.
 
+The frontend production build also completed successfully.
+
+## Known Limitations
+
+- No pagination.
+- No login rate limiting.
+- No email verification or password reset.
+- Logout clears the browser cookie but does not revoke a copied JWT before its expiry.
+- Production deployment requires proper security and environment configuration.
+
+## Code0 AI Development Experience
+
+I used the Code0 VS Code extension to understand, review and improve the application.
+
+### 1. Project Architecture Analysis
+
+**Activity:** Asked Code0 to analyse the MERN project architecture.
+
+**How it helped:** Explained how the React frontend communicates with Express APIs and how the backend interacts with MongoDB.
+
+**My verification:** Reviewed the frontend and backend files and traced the request flow.
+
+**Outcome:** Understood the complete application architecture and data flow.
+
+### 2. Frontend Task Creation Analysis
+
+**Activity:** Asked Code0 to explain the Add Task functionality.
+
+**How it helped:** Identified the task form, submit handler and API request flow in the React application.
+
+**My verification:** Ran the application and created a task through the UI.
+
+**Outcome:** Successfully created and displayed a task.
+
+### 3. Backend API and Database Analysis
+
+**Activity:** Asked Code0 to analyse the task model and REST API routes.
+
+**How it helped:** Explained the Mongoose schema and GET, POST, PUT and DELETE operations.
+
+**My verification:** Tested task creation, viewing, editing and deletion through the application.
+
+**Outcome:** Understood how task data is validated and stored in MongoDB.
+
+### 4. Validation and Security Review
+
+**Activity:** Asked Code0 to review application validation and security.
+
+**How it helped:** Identified areas for improvement, including authentication, task ownership and request validation.
+
+**My verification:** Reviewed the suggested changes and ran the backend automated tests.
+
+**Outcome:** Improved the application's authentication and task ownership implementation.
+
+### 5. JWT Authentication Implementation
+
+**Activity:** Used Code0 to help implement JWT authentication and user-specific task access.
+
+**How it helped:** Assisted with registration, login, authentication middleware and associating tasks with authenticated users.
+
+**My verification:** Registered two accounts, created separate tasks and checked that each account displayed only its own tasks. Also ran the backend tests.
+
+**Outcome:** Successfully verified user-specific task isolation. All five backend automated tests passed.
+
+## Screenshots
+
+All screenshots are stored under `screenshots/`.
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Registration Page
+![Registration Page](screenshots/register.png)
+
+### TaskFlow Dashboard
+![TaskFlow Dashboard](screenshots/dash.png)
 ## Submission
-Push this project to a **public GitHub repository** and add its URL to your internship submission email. Do not upload `.env` files or database credentials.
+
+**GitHub Repository:** https://github.com/anju4903/anju-task-project
+
+This repository contains the application source code, setup instructions, testing information and screenshots.

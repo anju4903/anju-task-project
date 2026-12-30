@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Task = require("../models/Task");
+const { requireCsrf } = require("../middleware/csrf");
 
 const router = express.Router();
 
@@ -8,7 +9,7 @@ const router = express.Router();
 router.get("/", async (req, res, next) => {
   try {
     const { status, search } = req.query;
-    const filter = {};
+    const filter = { owner: req.user._id };
 
     if (status && status !== "All") filter.status = status;
     if (search) filter.title = { $regex: search.trim(), $options: "i" };
@@ -26,7 +27,7 @@ router.get("/:id", async (req, res, next) => {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid task ID" });
     }
-    const task = await Task.findById(req.params.id);
+    const task = await Task.findOne({ _id: req.params.id, owner: req.user._id });
     if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);
   } catch (error) {
@@ -35,7 +36,7 @@ router.get("/:id", async (req, res, next) => {
 });
 
 // POST /api/tasks
-router.post("/", async (req, res, next) => {
+router.post("/", requireCsrf, async (req, res, next) => {
   try {
     const { title, description = "", status = "Pending", dueDate = null } = req.body;
     if (typeof title !== "string" || !title.trim()) {
@@ -43,6 +44,7 @@ router.post("/", async (req, res, next) => {
     }
 
     const task = await Task.create({
+      owner: req.user._id,
       title: title.trim(),
       description,
       status,
@@ -55,7 +57,7 @@ router.post("/", async (req, res, next) => {
 });
 
 // PUT /api/tasks/:id
-router.put("/:id", async (req, res, next) => {
+router.put("/:id", requireCsrf, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid task ID" });
@@ -69,10 +71,14 @@ router.put("/:id", async (req, res, next) => {
     });
     if (typeof updates.title === "string") updates.title = updates.title.trim();
 
-    const task = await Task.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
-      runValidators: true
-    });
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, owner: req.user._id },
+      updates,
+      {
+        returnDocument: "after",
+        runValidators: true
+      }
+    );
     if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);
   } catch (error) {
@@ -81,12 +87,12 @@ router.put("/:id", async (req, res, next) => {
 });
 
 // DELETE /api/tasks/:id
-router.delete("/:id", async (req, res, next) => {
+router.delete("/:id", requireCsrf, async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: "Invalid task ID" });
     }
-    const task = await Task.findByIdAndDelete(req.params.id);
+    const task = await Task.findOneAndDelete({ _id: req.params.id, owner: req.user._id });
     if (!task) return res.status(404).json({ message: "Task not found" });
     res.json({ message: "Task deleted successfully", id: task._id });
   } catch (error) {
