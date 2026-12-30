@@ -221,17 +221,13 @@ I used the Code0 VS Code extension to understand, review and improve the applica
 All screenshots are stored under `screenshots/`.
 
 ### Login Page
-
-![Login Page](screenshots/login.png)
+<img src="./screenshots/login.png" alt="Login Page" width="600">
 
 ### Registration Page
-
-![Registration Page](screenshots/register.png)
+<img src="./screenshots/register.png" alt="Registration Page" width="600">
 
 ### TaskFlow Dashboard
-
-![TaskFlow Dashboard](screenshots/dash.png)
-
+<img src="./screenshots/dash.png" alt="TaskFlow Dashboard" width="600">
 ## Submission
 
 **GitHub Repository:** https://github.com/anju4903/anju-task-project
