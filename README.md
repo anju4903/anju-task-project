@@ -218,8 +218,6 @@ I used the Code0 VS Code extension to understand, review and improve the applica
 
 ## Screenshots
 
-All screenshots are stored under `screenshots/`.
-
 ### Login Page
 ![Login Page](screenshots/login.png)
 
