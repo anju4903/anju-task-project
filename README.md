@@ -222,7 +222,7 @@ I used the Code0 VS Code extension to understand, review and improve the applica
 ![Login](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/login.png)
 
 ### Registration Page
-![Register](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/register.png)
+![Register](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/registerpage.png)
 
 ### TaskFlow Dashboard
 ![Dashboard](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/dash.png)
