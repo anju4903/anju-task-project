@@ -217,15 +217,15 @@ I used the Code0 VS Code extension to understand, review and improve the applica
 **Outcome:** Successfully verified user-specific task isolation. All five backend automated tests passed.
 
 ## Screenshots
-
 ### Login Page
-![Login](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/login.png)
+![Login Page](screenshots/login.png)
 
 ### Registration Page
-![Register](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/registerpage.png)
+![Registration Page](screenshots/register.png)
 
-### TaskFlow Dashboard
-![Dashboard](https://raw.githubusercontent.com/anju4903/anju-task-project/main/screenshots/dash.png)
+### Dashboard
+![Dashboard](screenshots/dash.png)
+
 ## Submission
 
 **GitHub Repository:** https://github.com/anju4903/anju-task-project
